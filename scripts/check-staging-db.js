@@ -20,18 +20,19 @@ const pool = new Pool({
 });
 
 async function main() {
+  const client = await pool.connect();
   try {
-    await pool.query('BEGIN READ ONLY');
-    const identity = await pool.query(
-      'SELECT current_database() AS database_name, current_schema() AS schema_name, current_setting(\'transaction_read_only\') AS read_only'
+    await client.query('BEGIN READ ONLY');
+    const identity = await client.query(
+      "SELECT current_database() AS database_name, current_schema() AS schema_name, current_setting('transaction_read_only') AS read_only"
     );
-    const tables = await pool.query(
+    const tables = await client.query(
       `SELECT table_name
        FROM information_schema.tables
        WHERE table_schema = 'shayn' AND table_type = 'BASE TABLE'
        ORDER BY table_name`
     );
-    await pool.query('ROLLBACK');
+    await client.query('ROLLBACK');
 
     const present = new Set(tables.rows.map(row => row.table_name));
     const required = ['users', 'listings', 'orders', 'order_items'];
@@ -53,7 +54,11 @@ async function main() {
       throw new Error('Missing required SHAYN tables: ' + missing.join(', ') + '.');
     }
     console.log('Required SHAYN tables: OK');
+  } catch (error) {
+    try { await client.query('ROLLBACK'); } catch {}
+    throw error;
   } finally {
+    client.release();
     await pool.end();
   }
 }

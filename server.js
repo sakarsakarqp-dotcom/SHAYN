@@ -74,7 +74,7 @@ const issueToken = u => jwt.sign({ id: u.id }, JWT_SECRET, { expiresIn: '7d' });
 
 async function initDb() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is missing');
-  if (!ADMIN_EMAIL || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ADMIN_EMAIL)) throw new Error('Set ADMIN_EMAIL in the private hosting environment');
+  if (!ADMIN_EMAIL || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADMIN_EMAIL)) throw new Error('Set ADMIN_EMAIL in the private hosting environment');
   if (!String(process.env.ADMIN_NAME || '').trim()) throw new Error('Set ADMIN_NAME in the private hosting environment');
   if (!JWT_SECRET || JWT_SECRET.length < 32 || JWT_SECRET.includes('replace-with')) throw new Error('Set a strong JWT_SECRET (at least 32 characters)');
   const fs = require('fs');
@@ -107,7 +107,7 @@ async function initDb() {
   await pool.query(fs.readFileSync(path.join(__dirname,'migrations','005_business_ads.sql'),'utf8'));
   await pool.query(fs.readFileSync(path.join(__dirname,'migrations','006_orders.sql'),'utf8'));
   await pool.query(fs.readFileSync(path.join(__dirname,'migrations','002_admin_security.sql'),'utf8'));
-  const name = process.env.ADMIN_NAME || 'أمير السوري';
+  const name = String(process.env.ADMIN_NAME || '').trim();
   const password = process.env.ADMIN_PASSWORD;
   if (password) {
     const hash = await bcrypt.hash(password, 12);

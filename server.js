@@ -10,7 +10,7 @@ const { Pool } = require('pg');
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const JWT_SECRET = process.env.JWT_SECRET;
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'Alswrya255@gmail.com').trim().toLowerCase();
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
 const SHAYN_SCHEMA = 'shayn';
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, options: `-c search_path=${SHAYN_SCHEMA}`, ssl: process.env.DATABASE_SSL === 'false' ? false : (process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined) });
 
@@ -74,6 +74,8 @@ const issueToken = u => jwt.sign({ id: u.id }, JWT_SECRET, { expiresIn: '7d' });
 
 async function initDb() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is missing');
+  if (!ADMIN_EMAIL || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(ADMIN_EMAIL)) throw new Error('Set ADMIN_EMAIL in the private hosting environment');
+  if (!String(process.env.ADMIN_NAME || '').trim()) throw new Error('Set ADMIN_NAME in the private hosting environment');
   if (!JWT_SECRET || JWT_SECRET.length < 32 || JWT_SECRET.includes('replace-with')) throw new Error('Set a strong JWT_SECRET (at least 32 characters)');
   const fs = require('fs');
   // Keep SHAYN isolated from ATHAR's public schema. Legacy public tables

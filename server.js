@@ -112,7 +112,7 @@ async function initDb() {
   if (password) {
     const hash = await bcrypt.hash(password, 12);
     await pool.query(`INSERT INTO users(name,email,password_hash,role,is_active) VALUES($1,$2,$3,'super_admin',TRUE)
-      ON CONFLICT(email) DO UPDATE SET name=EXCLUDED.name, role='super_admin', password_hash=EXCLUDED.password_hash, is_active=TRUE, updated_at=NOW()`,[name,ADMIN_EMAIL,hash]);
+      ON CONFLICT(email) DO UPDATE SET name=EXCLUDED.name, role='super_admin', is_active=TRUE, updated_at=NOW()`,[name,ADMIN_EMAIL,hash]);
   } else {
     // إذا كان الحساب قد أُنشئ سابقاً، نرفع صلاحياته دون تغيير كلمة مروره.
     await pool.query(`UPDATE users SET name=$1, role='super_admin', is_active=TRUE, updated_at=NOW() WHERE email=$2`,[name,ADMIN_EMAIL]);

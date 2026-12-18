@@ -1,0 +1,30 @@
+name: SHAYN staging database check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging-database:
+    name: Verify isolated staging database
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Run read-only staging database check
+        env:
+          SHAYN_STAGING_DATABASE_URL: ${{ secrets.SHAYN_STAGING_DATABASE_URL }}
+          SHAYN_STAGING_DATABASE_SSL: ${{ vars.SHAYN_STAGING_DATABASE_SSL }}
+        run: node scripts/check-staging-db.js

@@ -236,3 +236,28 @@ footer{border-color:#e6edf1;color:#7b8a96}footer>span{font-weight:700;color:#516
  .actions{gap:5px}
  .actions button{padding:8px 9px;font-size:10px}
 }
+
+
+/* Mobile account access, refined cards and motion */
+@media(max-width:560px){
+ .actions #loginBtn{display:inline-flex!important;align-items:center;justify-content:center}
+ .actions #myOrdersBtn,.actions #sellerOrdersBtn,.actions #logoutBtn{display:none!important}
+ .actions #registerBtn{display:inline-flex!important;align-items:center;justify-content:center}
+ .top .brand{font-size:17px;gap:7px}.top .mark{width:35px;height:35px;font-size:22px}
+ .dialog{padding:26px 20px 22px;border-radius:20px}
+ .dialog h2{font-size:21px;padding-left:24px}
+ .dialog form{gap:14px}
+ .dialog input,.dialog select,.dialog textarea{font-size:16px;min-height:46px}
+ .dialog .primary{min-height:48px}
+}
+.reveal-on-scroll{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+.reveal-on-scroll.is-visible{opacity:1;transform:none}
+.commerce-tile{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s,border-color .3s}
+.commerce-tile:active{transform:scale(.985)}
+.listing-grid .product-card{animation:cardArrive .55s both}
+.listing-grid .product-card:nth-child(2){animation-delay:.06s}
+.listing-grid .product-card:nth-child(3){animation-delay:.12s}
+.listing-grid .product-card:nth-child(4){animation-delay:.18s}
+@keyframes cardArrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+button:disabled{opacity:.65;cursor:wait;transform:none!important}
+@media(prefers-reduced-motion:reduce){.reveal-on-scroll,.listing-grid .product-card{opacity:1;transform:none;animation:none!important;transition:none!important}}

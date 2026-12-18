@@ -35,7 +35,7 @@ jobs:
           SHAYN_STAGING_DATABASE_SSL: ${{ vars.SHAYN_STAGING_DATABASE_SSL }}
         run: |
           if [ -z "$SHAYN_STAGING_DATABASE_URL" ]; then
-            echo "::warning::SHAYN_STAGING_DATABASE_URL is not configured. Database connectivity test skipped; syntax validation still ran."
-            exit 0
+            echo "::error::SHAYN_STAGING_DATABASE_URL is missing. Refusing to report a database check as successful."
+            exit 1
           fi
           node scripts/check-staging-db.js

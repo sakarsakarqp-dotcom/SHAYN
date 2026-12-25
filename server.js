@@ -109,13 +109,16 @@ async function initDb() {
   await pool.query(fs.readFileSync(path.join(__dirname,'migrations','002_admin_security.sql'),'utf8'));
   const name = String(process.env.ADMIN_NAME || '').trim();
   const password = process.env.ADMIN_PASSWORD;
-  if (password) {
+  const existing = await pool.query('SELECT role FROM users WHERE email=$1', [ADMIN_EMAIL]);
+  if (existing.rowCount) {
+    if (existing.rows[0].role !== 'super_admin') throw new Error('Administrator email belongs to a non-admin account; manual review required');
+  } else {
+    if (!password || password.length < 12 || password.includes('replace-with') || Buffer.byteLength(password, 'utf8') > 72) throw new Error('Set a strong initial ADMIN_PASSWORD (12 characters minimum, 72 bytes maximum)');
     const hash = await bcrypt.hash(password, 12);
     await pool.query(`INSERT INTO users(name,email,password_hash,role,is_active) VALUES($1,$2,$3,'super_admin',TRUE)
-      ON CONFLICT(email) DO UPDATE SET name=EXCLUDED.name, role='super_admin', is_active=TRUE, updated_at=NOW()`,[name,ADMIN_EMAIL,hash]);
-  } else {
-    // إذا كان الحساب قد أُنشئ سابقاً، نرفع صلاحياته دون تغيير كلمة مروره.
-    await pool.query(`UPDATE users SET name=$1, role='super_admin', is_active=TRUE, updated_at=NOW() WHERE email=$2`,[name,ADMIN_EMAIL]);
+      ON CONFLICT(email) DO NOTHING`, [name,ADMIN_EMAIL,hash]);
+    const created = await pool.query('SELECT role FROM users WHERE email=$1', [ADMIN_EMAIL]);
+    if (created.rows[0]?.role !== 'super_admin') throw new Error('Administrator provisioning conflict; manual review required');
   }
   console.log('SHAYN database schema and admin-security migration initialized.');
 }
